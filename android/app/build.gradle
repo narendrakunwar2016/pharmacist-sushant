@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'np.pharmacistsushant.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'np.pharmacistsushant.app'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets { main { assets.srcDir(layout.buildDirectory.dir('generated/webAssets')) } }
+}
+def webRoot = rootProject.projectDir.parentFile
+tasks.register('copyWebAssets', Sync) {
+    from(webRoot) {
+        include 'index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'sw.js', 'data/questions.js', 'data/questions.json', 'icons/**'
+    }
+    into layout.buildDirectory.dir('generated/webAssets')
+}
+tasks.named('preBuild').configure { dependsOn 'copyWebAssets' }
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
